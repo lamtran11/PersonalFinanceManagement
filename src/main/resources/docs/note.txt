@@ -1,0 +1,15 @@
+Mỗi feature phải tự trả lời được:
+
+Requirement này xuất phát từ đâu?
+
+Database cần lưu dữ liệu gì?
+
+API contract thiết kế thế nào?
+
+Business logic nằm ở đâu?
+
+Nếu input sai thì xử lý ra sao?
+
+Frontend và backend giao tiếp bằng cách nào?
+
+Nếu deploy lên Azure thì kiến trúc thay đổi gì?
