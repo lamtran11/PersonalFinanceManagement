@@ -4,10 +4,9 @@ import com.finance.managament.Entity.Transaction;
 import com.finance.managament.Repository.TransactionRepository;
 import com.finance.managament.Service.TransactionService;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/transactions")
@@ -25,5 +24,10 @@ public class TransactionController {
        return createdTransaction;
 
         //return transactionService.create(transaction);
+    }
+
+    @GetMapping
+    public List<Transaction> getAllTransactions() {
+        return transactionService.getAllTransactions();
     }
 }
