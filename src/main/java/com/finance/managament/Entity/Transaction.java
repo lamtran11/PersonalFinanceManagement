@@ -46,7 +46,6 @@ public class Transaction {
 
     private LocalDateTime updatedAt;
 
-
     //"Trước khi JPA INSERT object này vào database, hãy chạy hàm onCreate()."
     //Java object
     //    ↓
@@ -67,14 +66,10 @@ public class Transaction {
         updatedAt = now;
     }
 
-
     @PreUpdate
     protected  void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
-
-
-
 }
 
 

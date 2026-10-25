@@ -34,6 +34,24 @@ public class TransactionServiceImpl implements TransactionService {
                 .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
     }
 
+    @Override
+    public Transaction updateTransactionById(Transaction transaction, Long id) {
+
+        Transaction existingTransaction = transactionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
+
+        //Không nên cho request body thay đổi ID
+        //existingTransaction.setId(transaction.getId());
+
+        existingTransaction.setAmount(transaction.getAmount());
+        existingTransaction.setCategory(transaction.getCategory());
+        existingTransaction.setType(transaction.getType());
+        existingTransaction.setTransactionDate(transaction.getTransactionDate());
+        existingTransaction.setDescription(transaction.getDescription());
+
+        return transactionRepository.save(existingTransaction);
+    }
+
 
 }
 
