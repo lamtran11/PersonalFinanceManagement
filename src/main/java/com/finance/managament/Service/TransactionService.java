@@ -4,6 +4,7 @@ import com.finance.managament.Entity.Transaction;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface TransactionService {
 
@@ -13,5 +14,7 @@ public interface TransactionService {
     Transaction create(Transaction transaction);
 
     List<Transaction> getAllTransactions();
+
+    Transaction findTransactionById(Long id);
 
 }
