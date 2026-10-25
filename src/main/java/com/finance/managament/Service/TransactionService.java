@@ -17,4 +17,6 @@ public interface TransactionService {
 
     Transaction findTransactionById(Long id);
 
+    Transaction updateTransactionById(Transaction transaction, Long id);
+
 }

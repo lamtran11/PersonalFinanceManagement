@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-
     //Phần này cho Spring biết:
     //Khi một Controller phát sinh ResourceNotFoundException mà chưa được xử lý ở nơi khác,
     //hãy dùng method này để xử lý.
