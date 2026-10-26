@@ -1,6 +1,8 @@
 package com.finance.managament.Repository;
 
 import com.finance.managament.Entity.Transaction;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -21,10 +23,11 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     AND (CAST(:startDate AS date) IS NULL OR t.transactionDate >= :startDate)
     AND (CAST(:endDate AS date) IS NULL OR t.transactionDate <= :endDate)
     """)
-    List<Transaction> findByFilters(
+    Page<Transaction> findByFilters(
             @Param("type") Transaction.TransactionType type,
             @Param("startDate") LocalDate startDate,
-            @Param("endDate") LocalDate endDate
+            @Param("endDate") LocalDate endDate,
+            Pageable pageable
     );
 
 }
