@@ -4,6 +4,7 @@ import com.finance.managament.Entity.Transaction;
 import com.finance.managament.Repository.TransactionRepository;
 import com.finance.managament.Service.TransactionService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,6 +43,12 @@ public class TransactionController {
 
         return transactionService.updateTransactionById(transaction, id);
 
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteTransactionById(@Valid @PathVariable Long id) {
+        transactionService.deleteTransactionById(id);
     }
 
 }

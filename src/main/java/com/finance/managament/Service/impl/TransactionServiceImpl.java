@@ -52,6 +52,15 @@ public class TransactionServiceImpl implements TransactionService {
         return transactionRepository.save(existingTransaction);
     }
 
+    @Override
+    public void deleteTransactionById(Long id) {
+
+        Transaction existingTransaction = transactionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
+
+        transactionRepository.deleteById(existingTransaction.getId());
+    }
+
 
 }
 

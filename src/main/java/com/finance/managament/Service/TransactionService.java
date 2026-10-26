@@ -19,4 +19,6 @@ public interface TransactionService {
 
     Transaction updateTransactionById(Transaction transaction, Long id);
 
+    void deleteTransactionById(Long id);
+
 }
