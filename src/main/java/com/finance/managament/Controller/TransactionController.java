@@ -1,5 +1,6 @@
 package com.finance.managament.Controller;
 
+import com.finance.managament.DTO.TransactionSummaryResponse;
 import com.finance.managament.Entity.Transaction;
 import com.finance.managament.Repository.TransactionRepository;
 import com.finance.managament.Service.TransactionService;
@@ -51,6 +52,15 @@ public class TransactionController {
         return transactionService.getTransactions(type, startDate, endDate, pageable);
 
     }
+
+    @GetMapping("/summary")
+    public TransactionSummaryResponse getSummary(
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate
+    ) {
+        return transactionService.getSummary(startDate,endDate);
+    }
+
 
     @GetMapping("/{id}")
     public Transaction getTransactionById(@PathVariable Long id) {
