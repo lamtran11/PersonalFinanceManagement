@@ -1,5 +1,7 @@
 package com.finance.managament.Service.impl;
 
+import com.finance.managament.DTO.TransactionSummaryProjection;
+import com.finance.managament.DTO.TransactionSummaryResponse;
 import com.finance.managament.Entity.Transaction;
 import com.finance.managament.Exception.ResourceNotFoundException;
 import com.finance.managament.Repository.TransactionRepository;
@@ -8,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -60,6 +63,24 @@ public class TransactionServiceImpl implements TransactionService {
                 .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
 
         transactionRepository.deleteById(existingTransaction.getId());
+    }
+
+    @Override
+    public TransactionSummaryResponse getSummary(LocalDate startDate, LocalDate endDate) {
+
+        TransactionSummaryProjection transactionSummaryProjection = transactionRepository.getSummary(startDate, endDate);
+
+        BigDecimal totalIncome = transactionSummaryProjection.getTotalIncome();
+        BigDecimal totalExpense = transactionSummaryProjection.getTotalExpense();
+        BigDecimal balance = totalIncome.subtract(totalExpense);
+
+        TransactionSummaryResponse transactionSummaryResponse = new TransactionSummaryResponse();
+
+        transactionSummaryResponse.setTotalIncome(totalIncome);
+        transactionSummaryResponse.setTotalExpense(totalExpense);
+        transactionSummaryResponse.setBalance(balance);
+
+        return transactionSummaryResponse;
     }
 
 

@@ -1,5 +1,6 @@
 package com.finance.managament.Repository;
 
+import com.finance.managament.DTO.TransactionSummaryProjection;
 import com.finance.managament.Entity.Transaction;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +29,35 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate,
             Pageable pageable
+    );
+
+    @Query(value = """
+    SELECT
+        COALESCE(SUM(
+            CASE
+                WHEN t.type = 'INCOME' THEN t.amount
+                ELSE 0
+            END
+        ), 0) AS "totalIncome",
+        COALESCE(SUM(
+            CASE
+                WHEN t.type = 'EXPENSE' THEN t.amount
+                ELSE 0
+            END
+        ), 0) AS "totalExpense"
+    FROM transactions t
+    WHERE (
+        CAST(:startDate AS date) IS NULL
+        OR t.transaction_date >= CAST(:startDate AS date)
+    )
+    AND (
+        CAST(:endDate AS date) IS NULL
+        OR t.transaction_date <= CAST(:endDate AS date)
+    )
+    """, nativeQuery = true)
+    TransactionSummaryProjection getSummary(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
     );
 
 }

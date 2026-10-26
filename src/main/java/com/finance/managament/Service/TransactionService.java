@@ -1,5 +1,7 @@
 package com.finance.managament.Service;
 
+import com.finance.managament.DTO.TransactionSummaryProjection;
+import com.finance.managament.DTO.TransactionSummaryResponse;
 import com.finance.managament.Entity.Transaction;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,5 +25,7 @@ public interface TransactionService {
     Transaction updateTransactionById(Transaction transaction, Long id);
 
     void deleteTransactionById(Long id);
+
+    TransactionSummaryResponse getSummary(LocalDate startDate, LocalDate endDate);
 
 }
