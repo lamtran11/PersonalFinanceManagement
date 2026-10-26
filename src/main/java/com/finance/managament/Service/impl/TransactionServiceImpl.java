@@ -6,6 +6,7 @@ import com.finance.managament.Repository.TransactionRepository;
 import com.finance.managament.Service.TransactionService;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,8 +25,8 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     @Override
-    public List<Transaction> getAllTransactions() {
-        return transactionRepository.findAll();
+    public List<Transaction> getTransactions(Transaction.TransactionType type, LocalDate startDate, LocalDate endDate) {
+        return transactionRepository.findByFilters(type, startDate, endDate);
     }
 
     @Override
@@ -42,7 +43,6 @@ public class TransactionServiceImpl implements TransactionService {
 
         //Không nên cho request body thay đổi ID
         //existingTransaction.setId(transaction.getId());
-
         existingTransaction.setAmount(transaction.getAmount());
         existingTransaction.setCategory(transaction.getCategory());
         existingTransaction.setType(transaction.getType());
@@ -54,7 +54,6 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Override
     public void deleteTransactionById(Long id) {
-
         Transaction existingTransaction = transactionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
 
