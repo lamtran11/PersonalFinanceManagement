@@ -3,6 +3,7 @@ package com.finance.managament.Service;
 import com.finance.managament.Entity.Transaction;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,7 +14,7 @@ public interface TransactionService {
 
     Transaction create(Transaction transaction);
 
-    List<Transaction> getAllTransactions();
+    List<Transaction> getTransactions(Transaction.TransactionType type, LocalDate startDate, LocalDate endDate);
 
     Transaction findTransactionById(Long id);
 

@@ -2,7 +2,29 @@ package com.finance.managament.Repository;
 
 import com.finance.managament.Entity.Transaction;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDate;
+import java.util.List;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+
+    //@Param("type") giúp Spring Data JPA biết tham số Java type tương ứng với :type trong truy vấn.
+    //Hãy nhớ quy tắc này:
+    //- :type → tên tham số trong JPQL.
+    //- @Param("type") → liên kết tham số method với JPQL.
+    @Query("""
+    SELECT t
+    FROM Transaction t
+    WHERE (:type IS NULL OR t.type = :type)
+    AND (CAST(:startDate AS date) IS NULL OR t.transactionDate >= :startDate)
+    AND (CAST(:endDate AS date) IS NULL OR t.transactionDate <= :endDate)
+    """)
+    List<Transaction> findByFilters(
+            @Param("type") Transaction.TransactionType type,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
 
 }
