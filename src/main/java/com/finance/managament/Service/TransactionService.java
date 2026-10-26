@@ -1,6 +1,8 @@
 package com.finance.managament.Service;
 
 import com.finance.managament.Entity.Transaction;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -14,7 +16,7 @@ public interface TransactionService {
 
     Transaction create(Transaction transaction);
 
-    List<Transaction> getTransactions(Transaction.TransactionType type, LocalDate startDate, LocalDate endDate);
+    Page<Transaction> getTransactions(Transaction.TransactionType type, LocalDate startDate, LocalDate endDate, Pageable pageable);
 
     Transaction findTransactionById(Long id);
 

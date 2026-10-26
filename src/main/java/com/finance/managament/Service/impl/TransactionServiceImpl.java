@@ -4,6 +4,8 @@ import com.finance.managament.Entity.Transaction;
 import com.finance.managament.Exception.ResourceNotFoundException;
 import com.finance.managament.Repository.TransactionRepository;
 import com.finance.managament.Service.TransactionService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -25,8 +27,8 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     @Override
-    public List<Transaction> getTransactions(Transaction.TransactionType type, LocalDate startDate, LocalDate endDate) {
-        return transactionRepository.findByFilters(type, startDate, endDate);
+    public Page<Transaction> getTransactions(Transaction.TransactionType type, LocalDate startDate, LocalDate endDate, Pageable pageable) {
+        return transactionRepository.findByFilters(type, startDate, endDate, pageable);
     }
 
     @Override

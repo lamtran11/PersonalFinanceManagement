@@ -4,6 +4,10 @@ import com.finance.managament.Entity.Transaction;
 import com.finance.managament.Repository.TransactionRepository;
 import com.finance.managament.Service.TransactionService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -30,12 +34,22 @@ public class TransactionController {
     }
 
     @GetMapping
-    public List<Transaction> getTransactions(
+    public Page<Transaction> getTransactions(
             @RequestParam(required = false) Transaction.TransactionType type,
             @RequestParam(required = false) LocalDate startDate,
-            @RequestParam(required = false) LocalDate endDate
+            @RequestParam(required = false) LocalDate endDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "transactionDate") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction
     ) {
-        return transactionService.getTransactions(type, startDate, endDate);
+
+        Sort.Direction sortDirection = Sort.Direction.fromString(direction);
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sortBy));
+
+        return transactionService.getTransactions(type, startDate, endDate, pageable);
+
     }
 
     @GetMapping("/{id}")
