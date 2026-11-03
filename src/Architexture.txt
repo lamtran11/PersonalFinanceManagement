@@ -1,0 +1,18 @@
+2. PUT – Edit Transaction------------------------------------------------------------------------
+
+TransactionItem
+      ↓
+TransactionList.jsx
+      ↓
+App.jsx: updateTransaction()
+      ↓
+transactionApi.js: updateTransaction()
+      ↓
+Spring Boot Controller
+      ↓
+Service → Repository → PostgreSQL
+
+------------------------------------------------------------------------------------------
+
+
+
