@@ -1,4 +1,5 @@
-const API_CATEGORIES = 'http://localhost:8080/api/categories'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
+const API_CATEGORIES = `${API_BASE_URL}/api/categories`
 
 // Read the plain-text message sent by the backend (404, 409, ...).
 // Fall back to a generic message when the body is empty or unreadable.

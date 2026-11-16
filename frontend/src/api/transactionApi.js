@@ -2,8 +2,12 @@
 //response.ok: kiểm tra request có thành công không.
 //response.json(): chuyển response JSON thành object JavaScript.
 //async/await: giúp xử lý request bất đồng bộ.
-const API_URL = 'http://localhost:8080/api/transactions'
-const API_CATEGORIES = 'http://localhost:8080/api/categories'
+// const API_URL = 'http://localhost:8080/api/transactions'
+// const API_CATEGORIES = 'http://localhost:8080/api/categories'
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
+const API_URL = `${API_BASE_URL}/api/transactions`
+const API_CATEGORIES = `${API_BASE_URL}/api/categories`
 
 export async function getTransactions({
   page = 0,
