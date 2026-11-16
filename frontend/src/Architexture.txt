@@ -1,0 +1,37 @@
+2. PUT – Edit Transaction------------------------------------------------------------------------
+
+TransactionItem
+      ↓
+TransactionList.jsx
+      ↓
+App.jsx: updateTransaction()
+      ↓
+transactionApi.js: updateTransaction()
+      ↓
+Spring Boot Controller
+      ↓
+Service → Repository → PostgreSQL
+
+------------------------------------------------------------------------------------------
+
+3. Thiết kế luồng Pagination mới
+Đây là luồng chúng ta sẽ triển khai:
+User clicks Next
+
+
+App.jsx updates currentPage
+
+
+loadTransactions()
+
+
+GET /api/transactions?page=1&size=10
+
+
+Backend returns Page response
+
+
+Update transactions + totalPages + totalElements
+
+------------------------------------------------------------------------------------------
+
