@@ -1,4 +1,4 @@
-package com.finance.managament.Entity;
+package com.finance.management.Entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -35,7 +35,9 @@ public class Transaction {
     private BigDecimal amount;
 
     @NotNull
-    private String category;
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    private Category category;
 
     private String description;
 
@@ -46,7 +48,7 @@ public class Transaction {
 
     private LocalDateTime updatedAt;
 
-    //"Trước khi JPA INSERT object này vào database, hãy chạy hàm onCreate()."
+    //"Trước khi JPA INSERT object này vào database, chạy hàm onCreate()."
     //Java object
     //    ↓
     //repository.save()

@@ -1,4 +1,4 @@
-package com.finance.managament.Exception;
+package com.finance.management.Exception;
 
 
 public class ResourceNotFoundException extends RuntimeException {
