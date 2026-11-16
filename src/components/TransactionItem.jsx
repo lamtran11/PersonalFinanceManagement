@@ -1,4 +1,5 @@
-function TransactionItem({ transaction, deleteTransaction, handleEditTransaction}) {
+function TransactionItem({ transaction, deleteTransaction, handleEditTransaction,
+}) {
   
   const isIncome = transaction.type === 'INCOME'
 
@@ -10,7 +11,7 @@ function TransactionItem({ transaction, deleteTransaction, handleEditTransaction
         </span>
 
         <p className="transaction-category">
-          {transaction.category}
+          {transaction.category.name}
         </p>
 
         {transaction.description && (
@@ -36,9 +37,9 @@ function TransactionItem({ transaction, deleteTransaction, handleEditTransaction
           type="button"
           className="delete-button"
           onClick={() => deleteTransaction(transaction.id)}
-          aria-label={`Delete ${transaction.category} transaction`}
+          aria-label={`Delete ${transaction.category.name} transaction`}
         >
-          Delete
+          削除
         </button>
 
          <button
@@ -46,9 +47,8 @@ function TransactionItem({ transaction, deleteTransaction, handleEditTransaction
           className="editing-button"
           onClick={() => handleEditTransaction(transaction)}
         >
-          Edit
+          編集
         </button>
-
       </div>
     </div>
   )

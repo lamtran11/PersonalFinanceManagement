@@ -1,244 +1,344 @@
-import TransactionItem from './TransactionItem'
-import { useState } from 'react'
+import TransactionItem from "./TransactionItem";
+import { getCategories } from "../api/transactionApi";
+import { useState, useEffect } from "react";
 
 //- App.jsx quản lý state duy nhất.
 //- TransactionList.jsx nhận state từ props.
 //- Khi thêm giao dịch, TransactionList.jsx gọi hàm setTransactions được truyền xuống.
 //Vậy TransactionList.jsx không cần tạo một state transactions mới nữa.
-function TransactionList({transactions, setTransactions, deleteTransaction, 
-                          startEditingTransaction, editingTransaction,
-                          updateTransaction,cancelEditingTransaction, handleSubmitTransaction,
-                          addTransaction}) {
+function TransactionList({
+  transactions,
+  setTransactions,
+  deleteTransaction,
+  startEditingTransaction,
+  editingTransaction,
+  updateTransaction,
+  cancelEditingTransaction,
+  handleSubmitTransaction,
+  addTransaction,
+  currentPage,
+  totalPages,
+  setCurrentPage,
+  appliedFilterType,
+  setAppliedFilterType,
+  appliedFilterTransactionDate,
+  setAppliedFilterTransactionDate,
+}) {
+  const [type, setType] = useState("EXPENSE");
+  const [amount, setAmount] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [categories, setCategories] = useState([]);
+  const [description, setDescription] = useState("");
+  const [transactionDate, setTransactionDate] = useState("");
 
-  const [type, setType] = useState('EXPENSE')
-  const [amount, setAmount] = useState('')
-  const [category, setCategory] = useState('')
-  const [description, setDescription] = useState('')
-  const [transactionDate, setTransactionDate] = useState('')
+  const [filterType, setFilterType] = useState("ALL");
+  const [filterTransactionDate, setFilterTransactionDate] = useState("");
 
-  const [filterType, setFilterType] = useState('ALL')
-  const [filterTransactionDate, setFilterTransactionDate] = useState('')
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [appliedFilterType, setAppliedFilterType] = useState('ALL')
-  const [appliedFilterTransactionDate, setAppliedFilterTransactionDate] = useState('')
+ useEffect(() => {
+  async function loadCategories() {
+    try {
+      const data = await getCategories({ type });
+      setCategories(data);
+    } catch (error) {
+      console.error("Failed to load categories:", error);
+    }
+  }
+
+  loadCategories();
+
+  //Mỗi lần đổi Income/Expense, effect chạy lại và tải danh sách mới
+}, [type]);
 
   function applyFilter() {
     setAppliedFilterType(filterType);
     setAppliedFilterTransactionDate(filterTransactionDate);
+
+    //Ví dụ bạn đang ở trang 2, nhưng sau khi lọc chỉ còn một trang dữ liệu. Nếu vẫn giữ
+    //currentPage = 1, Backend có thể trả về trang rỗng. Vì vậy, mỗi lần Apply
+    //hoặc Clear Filter, ta quay về trang đầu tiên.
+    setCurrentPage(0);
   }
 
   function clearFilter() {
-    setFilterType('ALL')
-    setFilterTransactionDate('')
-    setAppliedFilterType('ALL')
-    setAppliedFilterTransactionDate('')
+    setFilterType("ALL");
+    setFilterTransactionDate("");
+    setAppliedFilterType("ALL");
+    setAppliedFilterTransactionDate("");
+    setCurrentPage(0);
   }
 
-  const filteredTransactions = transactions.filter(
-    (transaction) => { 
-      if (appliedFilterType === "ALL") {
-        return true
-      }
-      return transaction.type === appliedFilterType
-    })
+  function openAddModal() {
+    cancelEditing();
 
-  const dateFilteredTransactions = filteredTransactions.filter(
-    (transaction) => {
-      if(appliedFilterTransactionDate === '') {
-        return true
-      }
-      return transaction.transactionDate === appliedFilterTransactionDate
-    })
+    setIsModalOpen(true);
+  }
 
-  function handleEditTransaction (transaction) {
+  function closeModal() {
+    cancelEditing();
+    setIsModalOpen(false);
+  }
+
+  // const filteredTransactions = transactions.filter((transaction) => {
+  //   if (appliedFilterType === "ALL") {
+  //     return true;
+  //   }
+  //   return transaction.type === appliedFilterType;
+  // });
+
+  // const dateFilteredTransactions = filteredTransactions.filter(
+  //   (transaction) => {
+  //     if (appliedFilterTransactionDate === "") {
+  //       return true;
+  //     }
+  //     return transaction.transactionDate === appliedFilterTransactionDate;
+  //   },
+  // );
+
+  function handleEditTransaction(transaction) {
     startEditingTransaction(transaction);
 
     setType(transaction.type);
     setAmount(String(transaction.amount));
-    setCategory(transaction.category);
-    setDescription(transaction.description || '');
-    setTransactionDate(transaction.transactionDate || '');
+    setCategoryId(transaction.category.id);
+    setDescription(transaction.description || "");
+    setTransactionDate(transaction.transactionDate || "");
+
+    setIsModalOpen(true);
   }
 
-  async function handleSubmitTransaction() {   
-    if (!category.trim() || amount === '' || Number(amount) <= 0) {
-      return
-    }
-  
-    if(editingTransaction !== null) {
-      try {
+  async function handleSubmitTransaction() {
+  if (categoryId === "" || amount === "" || Number(amount) <= 0) {
+    return;
+  }
+
+  if (editingTransaction !== null) {
+    try {
       await updateTransaction({
         type,
         amount,
-        category:category.trim(),
-        description:description.trim(),
-        transactionDate
-      });
-      setCategory('')
-      setAmount('')
-      setDescription('')
-      setTransactionDate('')
-      setType('EXPENSE')
-
-      } catch (error) {
-      console.error('Failed to update transaction:', error)
-    }
-      return
-    } 
-    // const newTransaction = {
-    //   id: Date.now(),
-    //   type,
-    //   amount: Number(amount),
-    //   category: category.trim(),
-    //   description: description.trim(),
-    //   transactionDate,
-    // }
-    // setTransactions([...transactions, newTransaction])
-    // setCategory('')
-    // setAmount('')
-    // setDescription('')
-    // setTransactionDate('')
-    // setType('EXPENSE')
-    try {
-      //Vì POST là thao tác bất đồng bộ. Ta cần đợi backend lưu thành công 
-      //rồi mới reset form. Nếu POST thất bại, dữ liệu người dùng nhập vẫn còn.
-      await addTransaction({
-        //Khi kết nối backend, mình không cần tạo id: Date.now() nữa. Backend sẽ tạo ID
-        type,
-        amount: Number(amount),
-        category: category.trim(),
+        categoryId: Number(categoryId),
         description: description.trim(),
-        transactionDate
-      })
+        transactionDate,
+      });
+      setCategoryId("");
+      setAmount("");
+      setDescription("");
+      setTransactionDate("");
+      setType("EXPENSE");
 
-      setCategory('')
-      setAmount('')
-      setDescription('')
-      setTransactionDate('')
-      setType('EXPENSE')
+      setIsModalOpen(false);
 
     } catch (error) {
-      console.error('Failed to add transaction:', error)
+      console.error("Failed to update transaction:", error);
     }
+    return;
   }
 
-  function cancelEditing() {
-    cancelEditingTransaction()
-    setCategory('')
-    setAmount('')
-    setDescription('')
-    setTransactionDate('')
-    setType('EXPENSE')
+  try {
+    await addTransaction({
+      type,
+      amount: Number(amount),
+      categoryId: Number(categoryId),
+      description: description.trim(),
+      transactionDate,
+    });
+
+    setCategoryId("");
+    setAmount("");
+    setDescription("");
+    setTransactionDate("");
+    setType("EXPENSE");
+
+    setIsModalOpen(false);
+  } catch (error) {
+    console.error("Failed to add transaction:", error);
   }
+}
+
+  function cancelEditing() {
+    cancelEditingTransaction();
+    setCategoryId("");
+    setAmount("");
+    setDescription("");
+    setTransactionDate("");
+    setType("EXPENSE");
+  }
+
+  console.log("Pagination Debug:", {
+    currentPage,
+    totalPages,
+    transactionsLength: transactions.length,
+  });
 
   return (
     <div className="transaction-page">
-      <div className="transaction-form">
-        <h2 className="form-title">Add Transaction</h2>
+      <div className="transaction-header">
+        <h2>取引管理</h2>
 
-        <label className="form-field">
-          Type
-          <select
-            value={type}
-            onChange={(event) => setType(event.target.value)}
+        <button
+          type="button"
+          className="add-transaction-button"
+          onClick={openAddModal}
+        >
+          + 取引を追加
+        </button>
+      </div>
+
+      {isModalOpen && (
+        <div className="modal-overlay" onClick={closeModal}>
+          <div
+            className="transaction-modal"
+            onClick={(event) => event.stopPropagation()}
           >
+            <div className="modal-header">
+              <h2>
+                {editingTransaction === null ? "取引を追加" : "取引を編集"}
+              </h2>
+
+              <button
+                type="button"
+                className="modal-close-button"
+                onClick={closeModal}
+              >
+                ×
+              </button>
+            </div>
+
+            {/* Form fields will be placed here */}
+
+            <div className="transaction-form">
+              <h2 className="form-title">Add Transaction</h2>
+
+             <label className="form-field">
+              Type
+              <select
+                value={type}
+                onChange={(event) => {
+                  setType(event.target.value);
+                  setCategoryId("");
+                }}
+              >
+                <option value="INCOME">Income</option>
+                <option value="EXPENSE">Expense</option>
+              </select>
+            </label>
+
+              <label className="form-field">
+                Category
+              <select
+                value={categoryId}
+                onChange={(event) => setCategoryId(event.target.value)}
+              >
+                <option value="">Select category</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+              </label>
+
+              <label className="form-field">
+                Amount (¥)
+                <input
+                  type="number"
+                  min="1"
+                  placeholder="Enter amount"
+                  value={amount}
+                  onChange={(event) => setAmount(event.target.value)}
+                />
+              </label>
+
+              <label className="form-field">
+                Description
+                <input
+                  type="text"
+                  placeholder="e.g. Lunch, 映画鑑賞"
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                />
+              </label>
+
+              <label className="form-field">
+                Transaction Date
+                <input
+                  type="date"
+                  value={transactionDate}
+                  onChange={(event) => setTransactionDate(event.target.value)}
+                />
+              </label>
+
+              <div className="modal-actions">
+
+              <button
+                  type="button"
+                  className="modal-cancel-button"
+                  onClick={closeModal}
+              >
+                  キャンセル
+              </button>
+
+              <button
+                  type="button"
+                  className="modal-submit-button"
+                  onClick={handleSubmitTransaction}
+              >
+                  {editingTransaction === null ? "追加する" : "保存する"}
+              </button>
+          </div>
+
+              {/* <button type="button" onClick={handleSubmitTransaction}>
+                {editingTransaction === null
+                  ? "Add Transaction"
+                  : "Save Changes"}
+              </button> */}
+
+              {/* {editingTransaction !== null && (
+                <button type="button" onClick={cancelEditing}>
+                  Cancel
+                </button> */}
+              {/* )} */}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="transaction-list">
+        <h2>最近の取引</h2>
+
+        <div className="filter-controls">
+          <select
+            className="filter-select"
+            value={filterType}
+            onChange={(event) => setFilterType(event.target.value)}
+          >
+            <option value="ALL">すべての取引</option>
             <option value="INCOME">Income</option>
             <option value="EXPENSE">Expense</option>
           </select>
-        </label>
 
-        <label className="form-field">
-          Category
           <input
-            type="text"
-            placeholder="e.g. Food, 娯楽費"
-            value={category}
-            onChange={(event) => setCategory(event.target.value)}
-          />
-        </label>
-
-        <label className="form-field">
-          Amount (¥)
-          <input
-            type="number"
-            min="1"
-            placeholder="Enter amount"
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-          />
-        </label>
-
-        <label className="form-field">
-          Description
-          <input
-            type="text"
-            placeholder="e.g. Lunch, 映画鑑賞"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-          />
-        </label>
-
-        <label className="form-field">
-          Transaction Date
-          <input
+            className="filter-date"
             type="date"
-            value={transactionDate}
-            onChange={(event) => setTransactionDate(event.target.value)}
+            value={filterTransactionDate}
+            onChange={(event) => setFilterTransactionDate(event.target.value)}
           />
-        </label>
 
-        <button type="button" onClick={handleSubmitTransaction}>
-          {editingTransaction === null ? "Add Transaction" : "Save Changes"}
-        </button>
+          <button className="filter-apply-button" onClick={applyFilter}>
+            適用
+          </button>
 
-        {editingTransaction !== null && (
-        <button
-            type="button"
-            onClick={cancelEditing}
-        >
-            Cancel
-        </button>
-        )}
+          <button className="filter-clear-button" onClick={clearFilter}>
+            クリア
+          </button>
+        </div>
 
-      </div>
-
-
-      <div className="transaction-list">
-        <h2>Recent Transactions</h2>
-
-      <div className="filter-controls">
-        <select
-          className="filter-select"
-          value={filterType}
-          onChange={(event) => setFilterType(event.target.value)}
-        >
-          <option value="ALL">All Transactions</option>
-          <option value="INCOME">Income</option>
-          <option value="EXPENSE">Expense</option>
-          <option value="OTHERS">Others</option>
-        </select>
-
-        <input
-          className="filter-date"
-          type="date"
-          value={filterTransactionDate}
-          onChange={(event) => setFilterTransactionDate(event.target.value)}
-        />
-
-        <button className="filter-apply-button" onClick={applyFilter}>
-          Apply Filter
-        </button>
-
-        <button className="filter-clear-button" onClick={clearFilter}>
-          Clear Filter
-        </button>
-      </div>
-
-    
-        {transactions.length === 0 ? (<p className="empty-message">No transactions yet.</p>) :
-
-        (dateFilteredTransactions.length === 0 ? (<p className="empty-message">No transactions match this filter.</p>) : 
-        (dateFilteredTransactions.map((transaction) => (
+        {transactions.length === 0 ? (
+          <p className="empty-message">No transactions found.</p>
+        ) : (
+          transactions.map((transaction) => (
             <TransactionItem
               key={transaction.id}
               transaction={transaction}
@@ -247,14 +347,41 @@ function TransactionList({transactions, setTransactions, deleteTransaction,
               handleEditTransaction={handleEditTransaction}
               updateTransaction={updateTransaction}
               cancelEditing={cancelEditing}
+              addTransaction={addTransaction}
             />
           ))
-        ))}
+        )}
+
+        {totalPages > 0 && (
+          <div className="pagination">
+            {/* Previous button */}
+            <button
+              type="button"
+              className="editing-button"
+              onClick={() => setCurrentPage(currentPage - 1)}
+              disabled={currentPage === 0}
+            >
+              前へ
+            </button>
+
+            <span>
+              {currentPage + 1}/{totalPages} ページ 
+            </span>
+
+            {/* Next button */}
+            <button
+              type="button"
+              className="editing-button"
+              onClick={() => setCurrentPage(currentPage + 1)}
+              disabled={currentPage >= totalPages - 1}
+            >
+              次へ
+            </button>
+          </div>
+        )}
       </div>
-
-
     </div>
-  )
+  );
 }
 
-export default TransactionList
+export default TransactionList;
