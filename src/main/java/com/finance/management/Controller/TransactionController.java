@@ -1,20 +1,18 @@
-package com.finance.managament.Controller;
+package com.finance.management.Controller;
 
-import com.finance.managament.DTO.TransactionSummaryResponse;
-import com.finance.managament.Entity.Transaction;
-import com.finance.managament.Repository.TransactionRepository;
-import com.finance.managament.Service.TransactionService;
+import com.finance.management.DTO.TransactionRequest;
+import com.finance.management.DTO.TransactionSummaryResponse;
+import com.finance.management.Entity.Transaction;
+import com.finance.management.Service.TransactionService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/transactions")
@@ -27,8 +25,8 @@ public class TransactionController {
     }
 
     @PostMapping
-    public Transaction create(@RequestBody Transaction transaction) {
-       Transaction createdTransaction =  transactionService.create(transaction);
+    public Transaction create(@Valid @RequestBody TransactionRequest transactionRequest) {
+       Transaction createdTransaction =  transactionService.create(transactionRequest);
        return createdTransaction;
 
         //return transactionService.create(transaction);
@@ -68,9 +66,10 @@ public class TransactionController {
     }
 
     @PutMapping("/{id}")
-    public Transaction updateTransactionById(@Valid @RequestBody Transaction transaction, @PathVariable Long id) {
+    public Transaction updateTransactionById(@Valid @RequestBody TransactionRequest transactionRequest,
+                                             @PathVariable Long id) {
 
-        return transactionService.updateTransactionById(transaction, id);
+        return transactionService.updateTransactionById(transactionRequest, id);
 
     }
 

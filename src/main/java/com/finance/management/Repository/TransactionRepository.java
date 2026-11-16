@@ -1,7 +1,7 @@
-package com.finance.managament.Repository;
+package com.finance.management.Repository;
 
-import com.finance.managament.DTO.TransactionSummaryProjection;
-import com.finance.managament.Entity.Transaction;
+import com.finance.management.DTO.TransactionSummaryProjection;
+import com.finance.management.Entity.Transaction;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -9,7 +9,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
-import java.util.List;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
 
@@ -59,5 +58,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
     );
+
+    boolean existsByCategoryId(Long categoryId);
 
 }
