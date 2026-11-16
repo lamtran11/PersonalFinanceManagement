@@ -1,4 +1,4 @@
-package com.finance.managament.DTO;
+package com.finance.management.DTO;
 
 import lombok.Getter;
 import lombok.Setter;
