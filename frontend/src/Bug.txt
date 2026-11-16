@@ -1,0 +1,190 @@
+## 1. Nguyên nhân: React lọc sau khi Backend đã phân trang
+
+Hiện tại luồng xử lý cũ của chúng ta là:
+
+```
+React gọi GET /api/transactions?page=0&size=10
+                    |
+                    v
+Backend lấy 10 giao dịch đầu tiên
+                    |
+                    v
+React nhận 10 giao dịch
+                    |
+                    v
+React dùng .filter() để tìm INCOME
+                    |
+                    v
+Hiển thị kết quả
+```
+
+Vấn đề nằm ở chỗ: React chỉ có 10 giao dịch của trang hiện tại, không có toàn bộ 18 giao dịch để lọc.
+
+## 2. Ví dụ cụ thể
+
+Giả sử Database có 18 giao dịch:
+
+Dữ liệu trong Database
+
+Tổng số giao dịch
+
+18
+
+INCOME
+
+8 giao dịch
+
+EXPENSE
+
+10 giao dịch
+
+Phân trang hiện tại (size = 10)
+
+Page 1 — 10 giao dịch
+
+EXPENSE
+
+EXPENSE
+
+EXPENSE
+
+EXPENSE
+
+EXPENSE
+
+EXPENSE
+
+EXPENSE
+
+EXPENSE
+
+EXPENSE
+
+EXPENSE
+
+Không có INCOME.
+
+Page 2 — 8 giao dịch
+
+INCOME
+
+INCOME
+
+INCOME
+
+INCOME
+
+INCOME
+
+INCOME
+
+INCOME
+
+INCOME
+
+Toàn bộ 8 giao dịch là INCOME.
+
+Giả sử bạn đang ở Page 1 và chọn `INCOME`.
+
+React thực hiện:
+
+```
+const filteredTransactions = transactions.filter(
+  (transaction) => transaction.type === 'INCOME'
+)
+```
+
+Nhưng `transactions` lúc này chỉ chứa 10 giao dịch của Page 1.
+
+Kết quả:
+
+```
+10 giao dịch được React kiểm tra
+       ↓
+0 giao dịch INCOME
+       ↓
+Hiển thị No transactions match this filter.
+```
+
+React không biết rằng Page 2 còn 8 giao dịch `INCOME`, vì Backend chưa gửi chúng xuống.
+
+Đây không phải lỗi của điều kiện `transaction.type === 'INCOME'`. Mà là do phạm vi dữ liệu đem đi lọc không đầy đủ.
+
+## 3. Cách xử lý đúng: Backend lọc trước, phân trang sau
+
+Ta chuyển thứ tự xử lý thành:
+
+```
+React chọn INCOME
+       |
+       v
+GET /api/transactions?type=INCOME&page=0&size=10
+       |
+       v
+Backend nhận điều kiện type=INCOME
+       |
+       v
+Database tìm tất cả giao dịch INCOME
+       |
+       v
+Backend phân trang kết quả đã lọc
+       |
+       v
+React nhận dữ liệu và hiển thị
+```
+
+Với ví dụ trên:
+
+- Database có 8 giao dịch INCOME.
+- Backend tìm được 8 giao dịch.
+- Sau đó mới phân trang với `size = 10`.
+- Kết quả trả về có 8 giao dịch và chỉ có 1 trang.
+
+Điểm quan trọng: Backend phải lọc trước khi áp dụng pagination.
+
+## 4. Vai trò của từng file trong project
+
+| File                  | Nhiệm vụ                                           |
+| --------------------- | -------------------------------------------------- |
+| `TransactionList.jsx` | Nhận lựa chọn filter, khi Apply thì gọi setter     |
+| `Overview.jsx`        | Truyền props giữa App và TransactionList           |
+| `App.jsx`             | Quản lý filter state và gọi API                    |
+| `transactionApi.js`   | Gửi `type`, `startDate`, `endDate`, `page`, `size` |
+| Spring Boot Backend   | Lọc Database rồi phân trang                        |
+
+Ví dụ trong `App.jsx`, ta đã sửa phần gọi API thành:
+
+```
+const data = await getTransactions({
+  page: currentPage,
+  type: appliedFilterType === 'ALL' ? '' : appliedFilterType,
+  startDate: appliedFilterTransactionDate,
+  endDate: appliedFilterTransactionDate
+})
+```
+
+Và trong `transactionApi.js`, `URLSearchParams` sẽ tạo request có dạng:
+
+```
+/api/transactions?type=INCOME&page=0&size=10
+```
+
+Khi Backend nhận request, nó sử dụng các điều kiện này để truy vấn Database.
+
+## 5. Một kiến thức quan trọng cần nhớ
+
+| Cách làm | Thứ tự              | Kết quả                                     |
+| -------- | ------------------- | ------------------------------------------- |
+| Cách cũ  | Pagination → Filter | Chỉ lọc dữ liệu của trang hiện tại          |
+| Cách mới | Filter → Pagination | Lọc trên toàn bộ dữ liệu rồi mới chia trang |
+
+Đây là lý do những ứng dụng có nhiều dữ liệu thường xử lý filter, search và sort ở Backend thay vì tải toàn bộ dữ liệu về React.
+
+Bạn có thể nhớ bằng một câu:
+
+> Muốn phân trang kết quả tìm kiếm chính xác, phải tìm kiếm trước rồi mới phân trang.
+
+Với project này, ta đang chuyển từ client-side filtering sang server-side filtering. Đây là một bước rất quan trọng để ứng dụng hoạt động đúng khi số lượng giao dịch tăng lên.
+
+
+----------------------------------------------------------------------------------------------------------------------------------

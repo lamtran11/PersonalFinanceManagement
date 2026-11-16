@@ -1,0 +1,66 @@
+const API_CATEGORIES = 'http://localhost:8080/api/categories'
+
+// Read the plain-text message sent by the backend (404, 409, ...).
+// Fall back to a generic message when the body is empty or unreadable.
+async function getErrorMessage(response, fallbackMessage) {
+  try {
+    const text = await response.text()
+    return text || fallbackMessage
+  } catch {
+    return fallbackMessage
+  }
+}
+
+// POST /api/categories
+// Throws an Error carrying the backend message (e.g. duplicate name -> 409).
+export async function createCategory(category) {
+  const response = await fetch(API_CATEGORIES, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(category)
+  })
+
+  if (!response.ok) {
+    throw new Error(
+      await getErrorMessage(response, 'Failed to create category')
+    )
+  }
+
+  return response.json()
+}
+
+// PUT /api/categories/{id}
+// The backend rejects duplicate names and type changes on categories in use.
+export async function updateCategory(id, category) {
+  const response = await fetch(`${API_CATEGORIES}/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(category)
+  })
+
+  if (!response.ok) {
+    throw new Error(
+      await getErrorMessage(response, 'Failed to update category')
+    )
+  }
+
+  return response.json()
+}
+
+// DELETE /api/categories/{id}
+// Returns nothing: the backend answers 204 without a body.
+export async function deleteCategory(id) {
+  const response = await fetch(`${API_CATEGORIES}/${id}`, {
+    method: 'DELETE'
+  })
+
+  if (!response.ok) {
+    throw new Error(
+      await getErrorMessage(response, 'Failed to delete category')
+    )
+  }
+}
