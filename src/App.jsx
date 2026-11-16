@@ -16,6 +16,7 @@ import {
 import Overview from './pages/Overview'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Transactions from './pages/Transactions'
+import Categories from './pages/Categories'
 
 
 function App() {
@@ -254,10 +255,18 @@ function App() {
                                 />
                             }
                         />
+
+                        <Route
+                            path="/categories"
+                            element={<Categories />}
+                        />        
+
                         <Route
                             path="*"
                             element={<Navigate to="/overview" replace />}
                         />
+
+
                     </Routes>
 
                     {/* <Overview

@@ -4,6 +4,7 @@ function Sidebar() {
     const menuItems = [
     { label: 'Overview', path: '/overview' },
     { label: 'Transactions', path: '/transactions' },
+    { label: 'Categories', path: '/categories' },
     { label: 'Cards', path: '/cards' },
     { label: 'Analytics', path: '/analytics' },
     { label: 'Budget', path: '/budget' },
