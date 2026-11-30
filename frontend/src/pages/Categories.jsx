@@ -61,7 +61,7 @@ function Categories() {
     async function handleSubmit() {
         // Validate on the client: Spring's default 400 body is raw JSON
         if (name.trim() === '') {
-            setErrorMessage('Category name is required')
+            setErrorMessage('カテゴリ名を入力してください')
             return
         }
 
@@ -86,7 +86,7 @@ function Categories() {
 
     async function handleDelete(category) {
     // Ask first: deleting cannot be undone
-    if (!window.confirm(`Delete category '${category.name}'?`)) {
+    if (!window.confirm(`カテゴリ「${category.name}」を削除しますか?`)) {
         return
     }
 
@@ -176,21 +176,21 @@ function renderCategoryItem(category) {
                         </div>
 
                         <label className="form-field">
-                            Type
+                            種別
                             <select
                                 value={type}
                                 onChange={(event) => setType(event.target.value)}
                             >
-                                <option value="INCOME">Income</option>
-                                <option value="EXPENSE">Expense</option>
+                                <option value="INCOME">収入</option>
+                                <option value="EXPENSE">支出</option>
                             </select>
                         </label>
 
                         <label className="form-field">
-                            Name
+                            名前
                             <input
                                 type="text"
-                                placeholder="e.g. 食費, 趣味"
+                                placeholder="例:食費、趣味"
                                 value={name}
                                 onChange={(event) => setName(event.target.value)}
                             />
@@ -222,18 +222,18 @@ function renderCategoryItem(category) {
             )}
 
             <div className="category-group">
-                <h3>Expense</h3>
+                <h3>支出</h3>
                 {expenseCategories.length === 0 ? (
-                    <p className="empty-message">No categories.</p>
+                    <p className="empty-message">カテゴリがありません。</p>
                 ) : (
                     expenseCategories.map(renderCategoryItem)
                 )}
             </div>
 
             <div className="category-group">
-                <h3>Income</h3>
+                <h3>収入</h3>
                 {incomeCategories.length === 0 ? (
-                    <p className="empty-message">No categories.</p>
+                    <p className="empty-message">カテゴリがありません。</p>
                 ) : (
                     incomeCategories.map(renderCategoryItem)
                 )}
