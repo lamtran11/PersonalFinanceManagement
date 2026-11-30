@@ -34,12 +34,12 @@ public class TransactionServiceImpl implements TransactionService {
 
         // 1. find the category by id, throw ResourceNotFoundException if missing
         Category category = categoryRepository.findById(transactionRequest.getCategoryId())
-            .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("カテゴリが見つかりません"));
 
         // 2. reject when category type and request type differ
         if (!transactionRequest.getType().equals(category.getType())) {
             throw new InvalidRequestException(String.format(
-                    "Category '%s' is %s, but the transaction type is %s",
+                    "カテゴリ「%s」は %s ですが、取引の種別は %s です",
                     category.getName(), category.getType(), transactionRequest.getType()));
         }
 
@@ -65,21 +65,21 @@ public class TransactionServiceImpl implements TransactionService {
     @Override
     public Transaction findTransactionById(Long id) {
         return transactionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("取引が見つかりません"));
     }
 
     @Override
     public Transaction updateTransactionById(TransactionRequest transactionRequest, Long id) {
 
         Transaction existingTransaction = transactionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("取引が見つかりません"));
 
         Category category = categoryRepository.findById(transactionRequest.getCategoryId())
-                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("カテゴリが見つかりません"));
 
         if (!transactionRequest.getType().equals(category.getType())) {
             throw new InvalidRequestException(String.format(
-                    "Category '%s' is %s, but the transaction type is %s",
+                    "カテゴリ「%s」は %s ですが、取引の種別は %s です",
                     category.getName(), category.getType(), transactionRequest.getType()));
         }
 
@@ -97,7 +97,7 @@ public class TransactionServiceImpl implements TransactionService {
     @Override
     public void deleteTransactionById(Long id) {
         Transaction existingTransaction = transactionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("取引が見つかりません"));
 
         transactionRepository.deleteById(existingTransaction.getId());
     }

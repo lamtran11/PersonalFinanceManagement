@@ -61,7 +61,7 @@ public class CategoryServiceImpl implements CategoryService {
 
         if (categoryRepository.existsByNameAndType(name, categoryRequest.getType())) {
             throw new ConflictException(String.format(
-                    "Category '%s' already exists for type %s",
+                    "カテゴリ「%s」は種別 %s に既に存在します",
                     name, categoryRequest.getType()));
         }
 
@@ -76,7 +76,7 @@ public class CategoryServiceImpl implements CategoryService {
     public CategoryResponse update(Long id, CategoryRequest categoryRequest) {
 
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("カテゴリが見つかりません"));
 
         String name = categoryRequest.getName().trim();
 
@@ -85,13 +85,13 @@ public class CategoryServiceImpl implements CategoryService {
 
         if (typeChanged && transactionRepository.existsByCategoryId(id)) {
             throw new ConflictException(
-                    "Cannot change the type of a category that is used by transactions");
+                    "取引で使用されているカテゴリの種別は変更できません");
         }
 
         if ((nameChanged || typeChanged)
                 && categoryRepository.existsByNameAndType(name, categoryRequest.getType())) {
             throw new ConflictException(String.format(
-                    "Category '%s' already exists for type %s",
+                    "カテゴリ「%s」は種別 %s に既に存在します",
                     name, categoryRequest.getType()));
         }
 
@@ -105,11 +105,11 @@ public class CategoryServiceImpl implements CategoryService {
     public void delete(Long id) {
 
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("カテゴリが見つかりません"));
 
         if (transactionRepository.existsByCategoryId(id)) {
             throw new ConflictException(
-                    "Cannot delete a category that is used by transactions");
+                    "取引で使用されているカテゴリは削除できません");
         }
 
         categoryRepository.delete(category);
