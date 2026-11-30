@@ -220,7 +220,7 @@ function App() {
                 <section id="center">
 
                     <div className="page-title">
-                        <h1>個人財務管理システム</h1>
+                        <h1>家計簿システム</h1>
                     </div>
 
                     <Routes>
