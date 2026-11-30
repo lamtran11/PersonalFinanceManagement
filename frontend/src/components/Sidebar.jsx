@@ -2,13 +2,13 @@ import { NavLink } from 'react-router-dom'
 
 function Sidebar() {
     const menuItems = [
-    { label: 'Overview', path: '/overview' },
-    { label: 'Transactions', path: '/transactions' },
-    { label: 'Categories', path: '/categories' },
-    { label: 'Cards', path: '/cards' },
-    { label: 'Analytics', path: '/analytics' },
-    { label: 'Budget', path: '/budget' },
-    { label: 'Goals', path: '/goals' }
+    { label: '概要', path: '/overview' },
+    { label: '取引', path: '/transactions' },
+    { label: 'カテゴリ', path: '/categories' },
+    { label: 'カード', path: '/cards' },
+    { label: '分析', path: '/analytics' },
+    { label: '予算', path: '/budget' },
+    { label: '目標', path: '/goals' }
     ]
 
     return (
@@ -16,7 +16,7 @@ function Sidebar() {
 
             <div className="sidebar-logo">
                 <div className="logo-icon">PF</div>
-                <h2>Personal Finance</h2>
+                <h2>家計簿</h2>
             </div>
             
             <nav className="sidebar-nav">
