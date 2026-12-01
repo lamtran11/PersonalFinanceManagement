@@ -2,6 +2,7 @@ package com.finance.management.Service.impl;
 
 import com.finance.management.DTO.BudgetRequest;
 import com.finance.management.DTO.BudgetResponse;
+import com.finance.management.DTO.BudgetUpdateRequest;
 import com.finance.management.Entity.Budget;
 import com.finance.management.Entity.Category;
 import com.finance.management.Entity.Transaction;
@@ -75,6 +76,16 @@ public class BudgetServiceImpl implements BudgetService {
         List<BudgetResponse> budgetResponseList = budgets.stream().map(budget -> toResponse(budget)).toList();
 
         return budgetResponseList;
+    }
+
+    @Override
+    public BudgetResponse update(Long id, BudgetUpdateRequest budgetUpdateRequest) {
+
+        Budget budget = budgetRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("予算が見つかりません。"));
+
+        budget.setAmount(budgetUpdateRequest.getAmount());
+
+        return toResponse(budgetRepository.save(budget));
     }
 }
 

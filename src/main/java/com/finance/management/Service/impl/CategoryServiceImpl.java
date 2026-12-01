@@ -114,7 +114,7 @@ import java.util.List;
             throw new ConflictException(
                     "取引で使用されているカテゴリは削除できません");
         }
-        if(budgetRepository.existsByCategoryId(id)) {
+        if (budgetRepository.existsByCategoryId(id)) {
             throw new ConflictException("このカテゴリには予算が設定されているため削除できません。");
         }
         categoryRepository.delete(category);
