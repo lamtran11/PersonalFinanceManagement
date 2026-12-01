@@ -11,11 +11,10 @@ import com.finance.management.Exception.ResourceNotFoundException;
 import com.finance.management.Repository.BudgetRepository;
 import com.finance.management.Repository.CategoryRepository;
 import com.finance.management.Service.BudgetService;
-import com.finance.management.Service.CategoryService;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.Optional;
+import java.util.List;
 
 @Service
 public class BudgetServiceImpl implements BudgetService {
@@ -52,21 +51,30 @@ public class BudgetServiceImpl implements BudgetService {
             throw new InvalidRequestException(
                     "予算は支出カテゴリにのみ設定できます。");
         }
-
         //kiểm tra trùng (409):mỗi category chỉ được một ngân sách mỗi tháng. Nếu đã có thì trả 409.
         if(budgetRepository.existsByCategoryIdAndYearMonth(budgetRequest.getCategoryId()
                 , budgetRequest.getYearMonth())) {
             throw new ConflictException(String.format("カテゴリ「%s」には、%s の予算がすでに設定されています。",
                     category.getName(), budgetRequest.getYearMonth()));
         }
-
         Budget budget = new Budget();
-
         budget.setCategory(category);
         budget.setAmount(budgetRequest.getAmount());
         budget.setYearMonth(budgetRequest.getYearMonth());
 
         return toResponse(budgetRepository.save(budget));
+    }
+
+    @Override
+    public List<BudgetResponse> getBudgets(String yearMonth) {
+
+        //tạo method getBudgets trong BudgetServiceImpl và lấy dữ liệu từ DB
+        List<Budget> budgets = budgetRepository.findByYearMonthOrderByCategoryNameAsc(yearMonth);
+
+        //đổi từng Budget thành BudgetResponse rồi trả về
+        List<BudgetResponse> budgetResponseList = budgets.stream().map(budget -> toResponse(budget)).toList();
+
+        return budgetResponseList;
     }
 }
 

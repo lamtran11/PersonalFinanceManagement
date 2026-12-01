@@ -5,8 +5,11 @@ import com.finance.management.DTO.BudgetResponse;
 import com.finance.management.Entity.Budget;
 import com.finance.management.Service.BudgetService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/budgets")
@@ -20,7 +23,12 @@ public class BudgetController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public BudgetResponse create (@Valid @RequestBody BudgetRequest budgetRequest) {
+    public BudgetResponse createBudget (@Valid @RequestBody BudgetRequest budgetRequest) {
         return budgetService.create(budgetRequest);
+    }
+
+    @GetMapping
+    public List<BudgetResponse> getBudgets(@RequestParam @Pattern(regexp = "^\\d{4}-(0[1-9]|1[0-2])$") String yearMonth) {
+        return budgetService.getBudgets(yearMonth);
     }
 }
