@@ -7,7 +7,7 @@ function TransactionItem({ transaction, deleteTransaction, handleEditTransaction
     <div className="transaction-item">
       <div className="transaction-details">
         <span className={`transaction-type ${isIncome ? 'income' : 'expense'}`}>
-          {isIncome ? 'INCOME' : 'EXPENSE'}
+          {isIncome ? '収入' : '支出'}
         </span>
 
         <p className="transaction-category">
@@ -37,7 +37,7 @@ function TransactionItem({ transaction, deleteTransaction, handleEditTransaction
           type="button"
           className="delete-button"
           onClick={() => deleteTransaction(transaction.id)}
-          aria-label={`Delete ${transaction.category.name} transaction`}
+          aria-label={`${transaction.category.name}の取引を削除`}
         >
           削除
         </button>

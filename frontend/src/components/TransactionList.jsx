@@ -209,10 +209,10 @@ function TransactionList({
             {/* Form fields will be placed here */}
 
             <div className="transaction-form">
-              <h2 className="form-title">Add Transaction</h2>
+              <h2 className="form-title">取引を追加</h2>
 
              <label className="form-field">
-              Type
+              種別
               <select
                 value={type}
                 onChange={(event) => {
@@ -220,18 +220,18 @@ function TransactionList({
                   setCategoryId("");
                 }}
               >
-                <option value="INCOME">Income</option>
-                <option value="EXPENSE">Expense</option>
+                <option value="INCOME">収入</option>
+                <option value="EXPENSE">支出</option>
               </select>
             </label>
 
               <label className="form-field">
-                Category
+                カテゴリ
               <select
                 value={categoryId}
                 onChange={(event) => setCategoryId(event.target.value)}
               >
-                <option value="">Select category</option>
+                <option value="">カテゴリを選択</option>
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.name}
@@ -241,28 +241,28 @@ function TransactionList({
               </label>
 
               <label className="form-field">
-                Amount (¥)
+                金額(円)
                 <input
                   type="number"
                   min="1"
-                  placeholder="Enter amount"
+                  placeholder="金額を入力"
                   value={amount}
                   onChange={(event) => setAmount(event.target.value)}
                 />
               </label>
 
               <label className="form-field">
-                Description
+                説明
                 <input
                   type="text"
-                  placeholder="e.g. Lunch, 映画鑑賞"
+                  placeholder="例:ランチ、映画鑑賞"
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
                 />
               </label>
 
               <label className="form-field">
-                Transaction Date
+                取引日
                 <input
                   type="date"
                   value={transactionDate}
@@ -315,8 +315,8 @@ function TransactionList({
             onChange={(event) => setFilterType(event.target.value)}
           >
             <option value="ALL">すべての取引</option>
-            <option value="INCOME">Income</option>
-            <option value="EXPENSE">Expense</option>
+            <option value="INCOME">収入</option>
+            <option value="EXPENSE">支出</option>
           </select>
 
           <input
@@ -336,7 +336,7 @@ function TransactionList({
         </div>
 
         {transactions.length === 0 ? (
-          <p className="empty-message">No transactions found.</p>
+          <p className="empty-message">取引が見つかりません。</p>
         ) : (
           transactions.map((transaction) => (
             <TransactionItem
