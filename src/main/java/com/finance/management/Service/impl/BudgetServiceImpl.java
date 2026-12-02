@@ -87,6 +87,13 @@ public class BudgetServiceImpl implements BudgetService {
 
         return toResponse(budgetRepository.save(budget));
     }
+
+    @Override
+    public void delete(Long id) {
+        Budget budget = budgetRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("予算が見つかりません。"));
+
+        budgetRepository.delete(budget);
+    }
 }
 
 

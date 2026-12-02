@@ -14,4 +14,6 @@ public interface BudgetService {
     List<BudgetResponse> getBudgets(String yearMonth);
 
     BudgetResponse update(Long id, BudgetUpdateRequest budgetUpdateRequest);
+
+    void delete(Long id);
 }

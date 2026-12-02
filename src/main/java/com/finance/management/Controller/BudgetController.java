@@ -37,4 +37,10 @@ public class BudgetController {
     public BudgetResponse updateBudget(@PathVariable Long id, @Valid @RequestBody BudgetUpdateRequest budgetUpdateRequest) {
         return budgetService.update(id, budgetUpdateRequest);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteBudget(@PathVariable Long id) {
+        budgetService.delete(id);
+    }
 }
