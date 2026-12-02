@@ -3,7 +3,8 @@ const API_CATEGORIES = `${API_BASE_URL}/api/categories`
 
 // Read the plain-text message sent by the backend (404, 409, ...).
 // Fall back to a generic message when the body is empty or unreadable.
-async function getErrorMessage(response, fallbackMessage) {
+// Exported so other API modules (e.g. budgetApi) can reuse it.
+export async function getErrorMessage(response, fallbackMessage) {
   try {
     const text = await response.text()
     return text || fallbackMessage
@@ -25,7 +26,7 @@ export async function createCategory(category) {
 
   if (!response.ok) {
     throw new Error(
-      await getErrorMessage(response, 'Failed to create category')
+      await getErrorMessage(response, 'カテゴリの作成に失敗しました')
     )
   }
 
@@ -45,7 +46,7 @@ export async function updateCategory(id, category) {
 
   if (!response.ok) {
     throw new Error(
-      await getErrorMessage(response, 'Failed to update category')
+      await getErrorMessage(response, 'カテゴリの更新に失敗しました')
     )
   }
 
@@ -61,7 +62,7 @@ export async function deleteCategory(id) {
 
   if (!response.ok) {
     throw new Error(
-      await getErrorMessage(response, 'Failed to delete category')
+      await getErrorMessage(response, 'カテゴリの削除に失敗しました')
     )
   }
 }
