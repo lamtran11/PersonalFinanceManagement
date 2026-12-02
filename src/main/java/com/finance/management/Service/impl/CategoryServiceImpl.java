@@ -6,6 +6,7 @@ import com.finance.management.Entity.Category;
 import com.finance.management.Entity.Transaction;
 import com.finance.management.Exception.ConflictException;
 import com.finance.management.Exception.ResourceNotFoundException;
+import com.finance.management.Repository.BudgetRepository;
 import com.finance.management.Repository.CategoryRepository;
 import com.finance.management.Repository.TransactionRepository;
 import com.finance.management.Service.CategoryService;
@@ -14,17 +15,19 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 
-@Service
-public class CategoryServiceImpl implements CategoryService {
+    @Service
+    public class CategoryServiceImpl implements CategoryService {
 
-    private final CategoryRepository categoryRepository;
-    private final TransactionRepository transactionRepository;
+        private final CategoryRepository categoryRepository;
+        private final TransactionRepository transactionRepository;
+        private final BudgetRepository budgetRepository;
 
-    public CategoryServiceImpl(CategoryRepository categoryRepository,
-                               TransactionRepository transactionRepository) {
-        this.categoryRepository = categoryRepository;
-        this.transactionRepository = transactionRepository;
-    }
+        public CategoryServiceImpl(CategoryRepository categoryRepository,
+                                   TransactionRepository transactionRepository, BudgetRepository budgetRepository) {
+            this.categoryRepository = categoryRepository;
+            this.transactionRepository = transactionRepository;
+            this.budgetRepository = budgetRepository;
+        }
 
     @Override
     public List<CategoryResponse> getCategories(Transaction.TransactionType type) {
@@ -111,7 +114,9 @@ public class CategoryServiceImpl implements CategoryService {
             throw new ConflictException(
                     "取引で使用されているカテゴリは削除できません");
         }
-
+        if (budgetRepository.existsByCategoryId(id)) {
+            throw new ConflictException("このカテゴリには予算が設定されているため削除できません。");
+        }
         categoryRepository.delete(category);
     }
 }

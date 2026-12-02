@@ -65,8 +65,6 @@ flowchart LR
 
 ## API一覧（主なもの）
 
-<!-- TODO: 実際のパスと一致しているか確認 -->
-
 | メソッド | パス | 内容 |
 |---|---|---|
 | GET | `/api/transactions` | 取引一覧（絞り込み・ページネーション） |
@@ -111,35 +109,6 @@ DB のパスワードや API の接続先、CORS の許可オリジンを環境�
 
 ### 5. ブランチ運用
 `main` / `develop` / `feature/*` のブランチに分けて開発しています。
-
-## ローカルでの起動方法
-
-### 前提
-- Java 21
-- Node.js
-- PostgreSQL
-
-### バックエンド
-```bash
-# DB のパスワードは環境変数で指定します
-export SPRING_DATASOURCE_PASSWORD=your_password
-
-# TODO: Maven / Gradle に合わせて修正
-./mvnw spring-boot:run
-```
-
-### フロントエンド
-```bash
-cd frontend
-npm install
-
-# API の接続先
-echo "VITE_API_BASE_URL=http://localhost:8080" > .env.local
-
-npm run dev
-```
-
----
 
 ## 今後の予定
 
