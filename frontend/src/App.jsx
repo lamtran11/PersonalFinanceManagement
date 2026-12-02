@@ -17,6 +17,7 @@ import Overview from './pages/Overview'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Transactions from './pages/Transactions'
 import Categories from './pages/Categories'
+import Budget from './pages/Budget'
 
 
 function App() {
@@ -220,6 +221,7 @@ function App() {
                 <section id="center">
 
                     <div className="page-title">
+                        
                         <h1>家計簿システム</h1>
                     </div>
 
@@ -260,6 +262,11 @@ function App() {
                             path="/categories"
                             element={<Categories />}
                         />        
+
+                        <Route
+                            path="/budget"
+                            element={<Budget />}
+                        />
 
                         <Route
                             path="*"
